@@ -1,0 +1,26 @@
+{
+    "id": "31461917",
+    "path": "/media/edo/sandiskSSD/work/Belfast/project_varun/RNAseq/220227_Varun_CancerCellLines/analysis/GitHub/CancerCellLine_MOFA/analysis/R_analysis_new/scr/05_correlation_expression_metabolic_genes.R",
+    "project_path": "scr/05_correlation_expression_metabolic_genes.R",
+    "type": "r_source",
+    "hash": "1018877711",
+    "contents": "",
+    "dirty": false,
+    "created": 1703117210076.0,
+    "source_on_save": false,
+    "relative_order": 2,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "206,0",
+        "scrollLine": "183"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1703117735,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1703117735549,
+    "read_only": false,
+    "read_only_alternatives": []
+}

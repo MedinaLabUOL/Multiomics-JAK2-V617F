@@ -1,0 +1,94 @@
+# correlation analysis metabolites ----------------------------------------
+# pull the scaled expression values
+MOFAobject <- readRDS(file = "../../out/object/MOFA2_Sample_adj_top_featureScale_final.rds")
+
+df_exp <- get_data(MOFAobject)
+
+test <- cor(t(df_exp$metabolic$group1))
+
+# -------------------------------------------------------------------------
+# Determine the number of modules (clusters)
+# reference: http://www.sthda.com/english/articles/29-cluster-validation-essentials/96-determiningthe-optimal-number-of-clusters-3-must-know-methods/
+# Elbow method 
+fviz_nbclust(test, kmeans, method = "wss") +
+  # geom_vline(xintercept = 4, linetype = 2)+
+  labs(subtitle = "Elbow method")
+
+# Silhouette method
+# fviz_nbclust(test, kmeans, method = "silhouette")+   labs(subtitle = "Silhouette method")
+
+# Gap statistic # nboot = 50 to keep the function speedy.  # recommended value: nboot= 500 for your analysis. # Use verbose = FALSE to hide computing progression. 
+set.seed(123)
+fviz_nbclust(test, kmeans, nstart = 25,  method = "gap_stat", nboot = 50,
+             k.max = 20)+   labs(subtitle = "Gap statistic method")
+# -------------------------------------------------------------------------
+pa <- cluster::pam(test, k = 8,metric = "euclidean")
+column_ha <- HeatmapAnnotation(module = paste0("m_",pa$clustering))
+
+Heatmap(t(test),
+        # top_annotation = column_ha,
+        show_row_names = F,
+        show_column_names = F,
+        row_dend_reorder = FALSE,
+        column_dend_reorder = FALSE)
+
+# pull the order of the columns
+test_column <- column_order(draw(test_hm))
+# save the order of the correlation matrix
+order_modules <- data.frame(feature = names(pa$clustering),module = pa$clustering) %>% 
+  mutate("column_id"=1:nrow(.)) %>% 
+  dplyr::slice(test_column)
+
+# final heatmap
+hm <- Heatmap(t(test),
+              name = "Correlation",
+              col = colorRamp2(c(-1, 0, 1), colors = c("blue", "white", "red")),
+              row_names_side = "left",
+              row_names_gp = gpar(fontsize = 8),
+              column_names_side = "top",
+              column_names_gp = gpar(fontsize = 8),
+              row_title = "Met",
+              column_title = "Met",
+              clustering_distance_rows = dist_matrix,
+              # clustering_distance_columns = dist_matrix,
+              # row_dend_reorder = FALSE,
+              # column_dend_reorder = FALSE,
+              row_title_gp = gpar(fontsize = 10, fontface = "bold"),
+              column_title_gp = gpar(fontsize = 10, fontface = "bold"),
+              show_column_names = FALSE,
+              show_row_names = FALSE,
+              top_annotation = column_ha,
+              column_split = module_labels)
+
+# pdf("../../out/image/05_correlation_metabolites.pdf",height = 5,width = 7)
+draw(hm)
+# dev.off()
+
+
+# -------------------------------------------------------------------------
+Heatmap(t(test),
+        name = "Correlation",
+        col = colorRamp2(c(-1, 0, 1), colors = c("blue", "white", "red")),
+        row_names_side = "left",
+        row_names_gp = gpar(fontsize = 8),
+        column_names_side = "top",
+        column_names_gp = gpar(fontsize = 8),
+        row_title = "Met",
+        column_title = "Met",
+        clustering_distance_rows = dist_matrix,
+        clustering_distance_columns = dist_matrix,
+        # row_dend_reorder = FALSE,
+        # column_dend_reorder = FALSE,
+        row_title_gp = gpar(fontsize = 10, fontface = "bold"),
+        column_title_gp = gpar(fontsize = 10, fontface = "bold"),
+        show_column_names = FALSE,
+        show_row_names = FALSE)
+
+# read in the manual annotation
+LUT_metabol <- read_tsv("../../out/table/LUT_metabolites_tot_manual.tsv") %>% 
+  mutate(feature = paste0("m_",rowname))
+
+# pull the features belonging to the same module
+df_modules <- data.frame(feature = names(module_labels),module = module_labels_fix) %>% 
+  left_join(LUT_metabol,by = "feature") %>% 
+  arrange(module)

@@ -1,0 +1,155 @@
+set.seed(123)
+nr1 = 4; nr2 = 8; nr3 = 6; nr = nr1 + nr2 + nr3
+nc1 = 6; nc2 = 8; nc3 = 10; nc = nc1 + nc2 + nc3
+mat = cbind(rbind(matrix(rnorm(nr1*nc1, mean = 1,   sd = 0.5), nr = nr1),
+                  matrix(rnorm(nr2*nc1, mean = 0,   sd = 0.5), nr = nr2),
+                  matrix(rnorm(nr3*nc1, mean = 0,   sd = 0.5), nr = nr3)),
+            rbind(matrix(rnorm(nr1*nc2, mean = 0,   sd = 0.5), nr = nr1),
+                  matrix(rnorm(nr2*nc2, mean = 1,   sd = 0.5), nr = nr2),
+                  matrix(rnorm(nr3*nc2, mean = 0,   sd = 0.5), nr = nr3)),
+            rbind(matrix(rnorm(nr1*nc3, mean = 0.5, sd = 0.5), nr = nr1),
+                  matrix(rnorm(nr2*nc3, mean = 0.5, sd = 0.5), nr = nr2),
+                  matrix(rnorm(nr3*nc3, mean = 1,   sd = 0.5), nr = nr3))
+)
+mat = mat[sample(nr, nr), sample(nc, nc)] # random shuffle rows and columns
+rownames(mat) = paste0("row", seq_len(nr))
+colnames(mat) = paste0("column", seq_len(nc))
+
+Heatmap(mat, name = "mat")
+Heatmap(mat, name = "mat",km = 3,cluster_row_slices = F)
+pa <- cluster::pam(mat, k = 3)
+pa$clustering
+
+Heatmap(mat, name = "mat",
+        row_split = paste0("pam", pa$clustering))
+
+# libraries ---------------------------------------------------------------
+library(tidyverse)
+library(AnnotationDbi)
+library(AnnotationHub)
+library(corrplot)
+library(ComplexHeatmap)
+library(circlize)
+library(cluster)
+library(factoextra)
+
+# correlation analysis metabolites ----------------------------------------
+# pull the scaled expression values
+MOFAobject <- readRDS(file = "../../out/object/MOFA2_Sample_adj_top_featureScale_final.rds")
+
+df_exp <- get_data(MOFAobject)
+
+test <- cor(t(df_exp$metabolic$group1))
+
+# Perform hierarchical clustering on the correlation matrix
+dist_matrix <- as.dist(1 - test)  # Convert correlation matrix to distance matrix
+hc_result <- hclust(dist_matrix)  # Hierarchical clustering
+
+# # -------------------------------------------------------------------------
+# # Determine the number of modules (clusters)
+# # reference: http://www.sthda.com/english/articles/29-cluster-validation-essentials/96-determiningthe-optimal-number-of-clusters-3-must-know-methods/
+# # Elbow method 
+# fviz_nbclust(test, kmeans, method = "wss") +
+#   # geom_vline(xintercept = 4, linetype = 2)+
+#   labs(subtitle = "Elbow method")
+# 
+# # Silhouette method
+# # fviz_nbclust(test, kmeans, method = "silhouette")+   labs(subtitle = "Silhouette method")
+# 
+# # Gap statistic # nboot = 50 to keep the function speedy.  # recommended value: nboot= 500 for your analysis. # Use verbose = FALSE to hide computing progression. 
+# set.seed(123)
+# fviz_nbclust(test, kmeans, nstart = 25,  method = "gap_stat", nboot = 50,
+#              k.max = 20)+   labs(subtitle = "Gap statistic method")
+# # -------------------------------------------------------------------------
+num_modules <- 8
+
+# Cut the dendrogram to obtain modules
+module_labels <- cutree(hc_result, k = num_modules)
+module_labels_fix <- paste0("m_",module_labels)
+
+column_ha <- HeatmapAnnotation(module = module_labels_fix)
+
+# Create a heatmap with module assignments
+hm1 <- Heatmap(t(test),
+               clustering_distance_rows = dist_matrix,
+               clustering_distance_columns = dist_matrix,
+               show_column_names = FALSE,
+               show_row_names = FALSE,top_annotation = column_ha)
+
+# use the modules labels
+hm2 <- Heatmap(t(test),
+               name = "Correlation",
+               col = colorRamp2(c(-1, 0, 1), colors = c("blue", "white", "red")),
+               row_names_side = "left",
+               row_names_gp = gpar(fontsize = 8),
+               column_names_side = "top",
+               column_names_gp = gpar(fontsize = 8),
+               row_title = "Met",
+               column_title = "Met",
+               clustering_distance_rows = dist_matrix,
+               # clustering_distance_columns = dist_matrix,
+               row_title_gp = gpar(fontsize = 10, fontface = "bold"),
+               column_title_gp = gpar(fontsize = 10, fontface = "bold"),
+               show_column_names = FALSE,
+               show_row_names = FALSE,
+               column_split = module_labels,
+               cluster_column_slices = F,
+               top_annotation = column_ha)
+
+module_labels2 <- factor(module_labels,levels = c(3,2,8,6,4,1,5,7))
+
+hm3 <- Heatmap(t(test),
+               name = "Correlation",
+               col = colorRamp2(c(-1, 0, 1), colors = c("blue", "white", "red")),
+               row_names_side = "left",
+               row_names_gp = gpar(fontsize = 8),
+               column_names_side = "top",
+               column_names_gp = gpar(fontsize = 8),
+               row_title = "Met",
+               column_title = "Met",
+               clustering_distance_rows = dist_matrix,
+               # clustering_distance_columns = dist_matrix,
+               row_title_gp = gpar(fontsize = 10, fontface = "bold"),
+               column_title_gp = gpar(fontsize = 10, fontface = "bold"),
+               show_column_names = FALSE,
+               show_row_names = FALSE,
+               column_split = module_labels2,
+               cluster_column_slices = F,
+               top_annotation = column_ha)
+
+# the ordering can also be automated
+# pull the order of the columns
+test_column <- column_order(draw(hm1))
+# save the order of the correlation matrix
+order_modules <- data.frame(feature = names(module_labels),module = module_labels_fix) %>% 
+  rownames_to_column("column_id") %>% 
+  dplyr::slice(test_column) %>% 
+  mutate(column_id = as.numeric(column_id))
+
+# pull the cluster id after ordering the columns
+module_labels3 <- order_modules %>% arrange(column_id) %>% pull(module)
+
+# define the leveles order from hm1
+unique(order_modules$module)
+
+module_labels3_fix <- factor(module_labels3,levels = unique(order_modules$module))
+
+hm4 <- Heatmap(t(test),
+               name = "Correlation",
+               col = colorRamp2(c(-1, 0, 1), colors = c("blue", "white", "red")),
+               row_names_side = "left",
+               row_names_gp = gpar(fontsize = 8),
+               column_names_side = "top",
+               column_names_gp = gpar(fontsize = 8),
+               row_title = "Met",
+               column_title = "Met",
+               clustering_distance_rows = dist_matrix,
+               # clustering_distance_columns = dist_matrix,
+               row_title_gp = gpar(fontsize = 10, fontface = "bold"),
+               column_title_gp = gpar(fontsize = 10, fontface = "bold"),
+               show_column_names = FALSE,
+               show_row_names = FALSE,
+               column_split = module_labels3_fix,
+               cluster_column_slices = F,
+               cluster_row_slices = F,
+               top_annotation = column_ha)

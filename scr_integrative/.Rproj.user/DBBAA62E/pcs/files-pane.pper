@@ -1,0 +1,13 @@
+{
+    "sortOrder": [
+        {
+            "columnIndex": 4,
+            "ascending": false
+        },
+        {
+            "columnIndex": 2,
+            "ascending": true
+        }
+    ],
+    "path": "/mnt/SSD02/work/Belfast/project_varun/RNAseq/220227_Varun_CancerCellLines/analysis/GitHub/CancerCellLine_MOFA/analysis/R_analysis_new2/scr"
+}

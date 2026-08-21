@@ -1,0 +1,26 @@
+{
+    "id": "01E23352",
+    "path": "/media/edo/sandiskSSD/work/Belfast/project_varun/RNAseq/220227_Varun_CancerCellLines/analysis/GitHub/CancerCellLine_MOFA/analysis/R_analysis_new/scr/02_sample_analysis_MOFA.R",
+    "project_path": "scr/02_sample_analysis_MOFA.R",
+    "type": "r_source",
+    "hash": "295182830",
+    "contents": "",
+    "dirty": false,
+    "created": 1708189172170.0,
+    "source_on_save": false,
+    "relative_order": 1,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "154,0",
+        "scrollLine": "0"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1708189251,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1708189251437,
+    "read_only": false,
+    "read_only_alternatives": []
+}

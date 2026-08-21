@@ -1,0 +1,27 @@
+{
+    "id": "FA3411EB",
+    "path": "/media/edo/sandiskSSD/work/Belfast/project_varun/RNAseq/220227_Varun_CancerCellLines/analysis/GitHub/CancerCellLine_MOFA/analysis/R_analysis_new/scr/06_plot_reinhold.R",
+    "project_path": "scr/06_plot_reinhold.R",
+    "type": "r_source",
+    "hash": "3130141052",
+    "contents": "",
+    "dirty": false,
+    "created": 1708288123322.0,
+    "source_on_save": false,
+    "relative_order": 5,
+    "properties": {
+        "tempName": "Untitled1",
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "141,0",
+        "scrollLine": "117"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1710798212,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1710798212974,
+    "read_only": false,
+    "read_only_alternatives": []
+}
